@@ -1,5 +1,5 @@
 ---
-description: DEFAULT AGENT - start here. Runs the requirements-to-code workflow one step at a time (init, status, start, draft, gate, pr, issue, fix) and hands off to the specialist agents.
+description: DEFAULT AGENT - start here. Runs the requirements-to-code workflow one step at a time (init, status, start, draft, quick, gate, pr, issue, fix) and hands off to the specialist agents.
 # model: set a model here to control cost (optional)
 handoffs:
   - label: Draft requirements and KPIs
@@ -8,11 +8,11 @@ handoffs:
     send: false
   - label: Write code and tests
     agent: coder
-    prompt: Implement the technical requirements in scope using the test-first-coding skill.
+    prompt: Implement the technical requirements in scope, or the quick change, using the test-first-coding skill.
     send: false
   - label: Run gate (use a new chat)
     agent: verifier
-    prompt: Run the gate named above (br, prd, tr, code, prd-verify or tr-verify) using the gate-verification skill.
+    prompt: Run the gate named above (br, prd, tr or verify) using the gate-verification skill.
     send: false
 ---
 

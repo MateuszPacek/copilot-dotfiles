@@ -9,7 +9,7 @@ controls remain in the personal instructions; do not copy them into each role.
 |---|---|---|
 | Coordination | `Default` | One `/flow` action at a time; status, branches and handoffs |
 | Requirements | `requirements-author` | Business, product and technical requirements, models where suitable, and KPI definitions |
-| Coding | `coder` | Test-first implementation of approved technical requirements |
+| Coding | `coder` | Implementation of approved technical requirements with proportionate, risk-based tests |
 | Gates | `verifier` | Independent verification and gate report for the selected layer |
 
 Use the specialist handoffs for requirements, coding and gates. A gate must be
@@ -33,15 +33,18 @@ PRD trees are feature-based (capabilities `PRD-C-02-05`, features
 [feature-workflow.md](feature-workflow.md). Existing path-based PRD trees
 (`PRD-02-04-02-003`) stay valid until they are converted with
 [prd-restructure.md](prd-restructure.md). Requirements link to their parents and children. Acceptance
-criteria must be measurable. Tests identify the requirement they verify;
-uncovered requirements fail the gate.
+criteria must be measurable. Each PRD and TR requirement is verified by a
+tagged test at the cheapest level that can observe it, by inspection, or by
+another requirement's test (`Covered by`). One test may cover several IDs.
+Requirements with no verification fail the gate. Tests are proportionate to
+risk: see skill `test-first-coding` for what to test and when to stop.
 
 | Layer | Gate |
 |---|---|
 | BR | Each business requirement links to a KPI with a target, measurable pass threshold and data source |
-| PRD | Approval (`gate prd`, before code): structure, diagrams, no placeholders, no open review findings, parents, open items done. Verification (`gate prd-verify`, with the code): functional tests pass and cover PRD IDs |
-| TR | Approval (`gate tr`): the same checks as the PRD approval. Verification (`gate tr-verify`, with the code): integration tests pass and cover TR IDs |
-| Code | Unit tests pass and cover TR IDs; zero collected tests is a failure. The code PR also needs PRD and TR verification PASS |
+| PRD | Approval (`gate prd`, before code): structure, diagrams, no placeholders, no open review findings, parents, open items done |
+| TR | Approval (`gate tr`): the same checks as the PRD approval |
+| Code | Verify (`gate verify`, once, before the code PR): the configured test commands pass and every PRD and TR ID in scope meets its verification level |
 
 The verifier checks only the selected layer, records the commit SHA, per-ID
 results and evidence in `workflow/gates/`, and updates `workflow/state.md`.
@@ -55,7 +58,7 @@ Use stacked branches: `feat/<slug>/br` from the default branch,
 `feat/<slug>/prd` from BR, `feat/<slug>/tr` from PRD, and
 `feat/<slug>/code` from TR. Passing layers use pull requests into their parent
 branch. The user merges them bottom-up; agents never merge. PR creation
-requires a passing gate for the current HEAD (approval for PRD and TR; code, PRD verification and TR verification for code) and follows `pr_mode` in
+requires a valid passing gate for the HEAD (approval for PRD and TR; verify for code) and follows `pr_mode` in
 `workflow/config.md`.
 
 A second entry point, the feature workflow, starts from a feature request
@@ -67,6 +70,11 @@ feature. Implementation and applicable gates are required before merge; see
 
 The fix action is optional and user-triggered. It creates a new issue branch,
 does not edit requirements, and stops after at most two attempts.
+
+The quick path (`/flow quick`) is for bug fixes and small changes that need no
+new or changed requirement. It skips requirement drafting and gates: code, one
+regression test for a bug, the test command, then a PR with the test output.
+It stops and proposes the full workflow when the change outgrows it.
 
 ## Project context and cost
 

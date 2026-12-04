@@ -15,5 +15,5 @@ The title ID uses the product and capability folder numbers. Shared requirements
 - **Acceptance criteria:**
   - AC1: Given <context>, when <action>, then <observable result>
 - **Children:** <TR IDs, or none yet>
-- **Verification level:** Functional test (tag tests with the requirement ID)
+- **Verification level:** Test (tag a test at any level with the requirement ID), Inspection, or Covered by <requirement ID>
 - **Status:** draft

@@ -1,10 +1,11 @@
 # Workflow config
 
 Fill in once per project. Agents ask for any blank field and record your answer here.
+Only the main test command is required. Write `none` for a test level the project does not have.
 
 - Language and stack:
-- Unit test command:
-- Integration test command:
-- Functional test command:
+- Test command (runs the unit tests, or all tests):
+- Integration test command (or none):
+- Functional test command (or none):
 - pr_mode (draft or ready):
 - issue_labels (optional, comma separated):

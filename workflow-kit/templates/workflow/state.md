@@ -26,6 +26,11 @@ Memory for agents. Keep this file short. Update it after every action.
 | Branch | Kind | Feature or capability IDs and approved scope | Parent or base | Child status | Step | Implementation evidence | Gate reports and commits |
 |---|---|---|---|---|---|---|---|
 
+## Quick changes
+
+| Branch | Description | Test result | PR |
+|---|---|---|---|
+
 ## Conversion decisions
 
 ## Open issues
