@@ -20,6 +20,7 @@ Files live in docs/requirements/ as folder trees: br/ and kpi/ (one file per BR 
 - IDs: BR, KPI, TR and path-based PRD IDs follow the folder tree (see below); feature-based PRD IDs follow "Feature-based PRD tree". Never renumber or reuse an ID; retire it with Status: deprecated, or record it in the tree README when a reorganisation retires it.
 - One requirement is one statement using "shall". Atomic, unambiguous, and solution-neutral in BR and PRD.
 - Every requirement has Statement, Parent (not for BR), Acceptance criteria, Verification level and Status. List children in the parent.
+- Release (PRD, optional): in a project that plans releases, every PRD requirement has `- **Release:**` with the first release version that implements it (for example 0.x for demonstration builds, 1.x for the first public release), or `backlog` when not yet planned. A requirement must not depend on a requirement with a later release. A project that does not plan releases deletes the Release line from the templates.
 - Acceptance criteria are measurable: a number, a threshold or an observable behaviour. "Fast", "easy" and "robust" are not criteria.
 - Verification level: BR is the KPI definition. PRD and TR use one of: `Test` (one test at the cheapest level that can observe it, tagged with the ID), `Inspection` (the verifier reads the code; use for constraints, configuration and wording that a test would only restate), or `Covered by <ID>` (another requirement's test already shows it). Prefer `Inspection` or `Covered by` when a dedicated test would add no confidence.
 - No orphans: every PRD links to a BR and every TR links to a PRD.
@@ -44,7 +45,19 @@ Files live in docs/requirements/ as folder trees: br/ and kpi/ (one file per BR 
 - Numbers are fixed once assigned. A new module takes the next free number; a removed number is retired, recorded in the tree README and never reused. Record every assigned number in the tree README.
 - An interface requirement names the modules it connects in `- **Connects:** 02-05-01, 02-05-02` and lives in the lowest chapter that contains all of them: the shared folder's `_index.md`, or `01-general.md` when the modules are in different products.
 - Abstraction: PRD describes what a player or administrator can observe; TR describes components, interfaces, data and limits. If changing the technology changes the statement, it is TR. If only a developer or a tool can observe it, it is TR. PRD uses glossary terms; TR names components and interfaces.
-- `check_requirements.py` checks names, numbers, ID-to-location match, duplicates, interface placement and Parent links, and the feature-based PRD tree (capabilities, features, rules, register, links). Self-test: `python3 -I ~/.copilot/skills/requirements-authoring/test_check_requirements.py`.
+- `check_requirements.py` checks names, numbers, ID-to-location match, duplicates, interface placement and Parent links, the feature-based PRD tree (capabilities, features, rules, register, links) and the optional values file. Self-test: `python3 -I ~/.copilot/skills/requirements-authoring/test_check_requirements.py`.
+
+## Values file (optional)
+
+Use a values file when BRs and KPIs share numbers that change during planning. Without it, BRs and KPIs keep their numbers in the text.
+
+- Every number that a BR or KPI uses (dates, durations, counts, prices, percentages, thresholds, planning assumptions) lives in `docs/requirements/kpi/values.md`, in a table `| ID | Name | Value | ... |`, grouped by category (for example Schedule, Product, Operations, Financial).
+- BR and KPI text refers to a value as `[VAL-ID: value]`; the text after the colon repeats the Value column exactly, so the requirement stays readable.
+- Value IDs follow the BR chapter that owns the value (`VAL-02-01-NNN`, `VAL-01-NNN` for `br/01-general.md`) and are never reused. Each value has a status: fixed, provisional or assumption.
+- Not in the values file: glossary definitions, requirement and AC numbers, release versions, "0" or "zero" meaning none, "100%" meaning all, counts of items listed in the same sentence, historical dates.
+- To change a value, change the Value column and every reference in the same commit, and add a row to the change log of the values file. A BR gate runs before the next BR merge when a value used in a pass threshold changed.
+- PRD and TR keep their own numbers.
+- `check_requirements.py` checks, when `kpi/values.md` exists: ID format, duplicates, every reference uses the form `[VAL-ID: value]`, names an existing value and repeats it exactly, and every value is used.
 
 ## Feature-based PRD tree
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check the BR, KPI, PRD and TR folder trees: file names, IDs, interface placement, parents and BR-KPI links.
+"""Check the BR, KPI, PRD and TR folder trees: file names, IDs, interface placement, parents, BR-KPI links and value references.
 
 Reads docs/requirements/br/, kpi/, prd/ and tr/ under ROOT (default: the
 current folder). Prints one line per error and exits 1 on any error, 0 otherwise.
-Rules: skills/requirements-authoring/SKILL.md, sections "Folder tree and IDs"
-and "Feature-based PRD tree". The PRD tree may use the path-based scheme, the
+Rules: skills/requirements-authoring/SKILL.md, sections "Folder tree and IDs",
+"Feature-based PRD tree" and "Values file". The values file is optional. The PRD tree may use the path-based scheme, the
 feature-based scheme, or both during a conversion.
 """
 import re
@@ -24,7 +24,12 @@ FEATURE_ACCEPTANCE = "Feature acceptance"
 FIELD = r"^- \*\*{}:\*\*(.*)$"
 CODE = re.compile(r"^\d{2}(?:-\d{2})*$")
 PLACEHOLDER = re.compile(r"<[A-Za-z][^<>]*>")
-IGNORED = {"README.md"}
+VALUES_FILE = "values.md"
+IGNORED = {"README.md", VALUES_FILE}
+VAL_ID = re.compile(r"^VAL-\d{2}(?:-\d{2})*-\d{3}$")
+VAL_ROW = re.compile(r"^\|\s*(VAL-[^|]*?)\s*\|[^|]*\|\s*([^|]*?)\s*\|", re.M)
+VAL_REF = re.compile(r"\[(VAL-[^\]:]*):\s*([^\]]*)\]")
+VAL_LOOSE = re.compile(r"\bVAL-\d")
 PRD_ROOT_IGNORED = {"id-map.md"}
 FEATURE_ID = r"PRD-F-\d{4}"
 CAPABILITY_ID = r"PRD-C-\d{2}-\d{2}"
@@ -276,6 +281,51 @@ def check_feature_links(ids, prd, root, errors):
                 errors.append(f"{rel}: names {fid}, which does not exist")
 
 
+def check_values(req_dir, root, errors):
+    """Every [VAL-ID: value] in the BR and KPI trees names a value of kpi/values.md and repeats it exactly; every value is used."""
+    vfile = req_dir / "kpi" / VALUES_FILE
+    refs = []
+    for folder in ("br", "kpi"):
+        base = req_dir / folder
+        if not base.is_dir():
+            continue
+        for f in sorted(base.rglob("*.md")):
+            if f.name in IGNORED:
+                continue
+            text = re.sub(r"`[^`]*`", "", f.read_text(encoding="utf-8"))
+            rel = f.relative_to(root)
+            found = list(VAL_REF.finditer(text))
+            for m in found:
+                refs.append((rel, m.group(1).strip(), m.group(2).strip()))
+            if len(VAL_LOOSE.findall(text)) != len(found):
+                errors.append(f"{rel}: a value is referenced without the form [VAL-ID: value]")
+    if not vfile.is_file():
+        if refs:
+            errors.append(f"{refs[0][0]}: references values, but {vfile.relative_to(root)} does not exist")
+        return None
+    values = {}
+    for m in VAL_ROW.finditer(vfile.read_text(encoding="utf-8")):
+        vid, val = m.group(1).strip(), m.group(2).strip()
+        rel = vfile.relative_to(root)
+        if not VAL_ID.match(vid):
+            errors.append(f"{rel}: {vid} is not a value ID (VAL-NN-...-NNN)")
+        elif vid in values:
+            errors.append(f"{rel}: {vid} is defined twice")
+        else:
+            values[vid] = val
+    used = set()
+    for rel, vid, val in refs:
+        if vid not in values:
+            errors.append(f"{rel}: value {vid} does not exist in {VALUES_FILE}")
+            continue
+        used.add(vid)
+        if val != values[vid]:
+            errors.append(f"{rel}: [{vid}: {val}] does not match the value in {VALUES_FILE} ({values[vid]})")
+    for vid in sorted(set(values) - used):
+        errors.append(f"{vfile.relative_to(root)}: {vid} is not used by any BR or KPI")
+    return len(values)
+
+
 def check(root):
     root = Path(root)
     req_dir = root / "docs" / "requirements"
@@ -328,7 +378,11 @@ def check(root):
                 if ref not in ids["PRD"]:
                     errors.append(f"{rel}: {rid} Uses {ref}, which does not exist")
     check_feature_links(ids, prd, root, errors)
-    return errors, {k: len(v) for k, v in ids.items()}
+    counts = {k: len(v) for k, v in ids.items()}
+    values = check_values(req_dir, root, errors)
+    if values is not None:
+        counts["VAL"] = values
+    return errors, counts
 
 
 def main():
