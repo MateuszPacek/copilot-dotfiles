@@ -32,7 +32,7 @@ This is the default for coding requests that do not use `/flow`.
   the user asks.
 - TDD off: write the code first, then tests for the feature's observable
   behaviour. Write tests first only when the user asks for TDD.
-- Test scope and stop rules follow skill `test-first-coding` ("What to test"
+- Test scope and stop rules follow skill `feature-coding` ("What to test"
   and "Stop rules"): run the existing tests for the touched code, add a test for
   a bug fix or for new logic with real risk, and do not build test
   infrastructure unless asked.
@@ -57,7 +57,7 @@ criteria must be measurable. Each PRD and TR requirement is verified by a
 tagged test at the cheapest level that can observe it, by inspection, or by
 another requirement's test (`Covered by`). One test may cover several IDs.
 Requirements with no verification fail the gate. Tests are proportionate to
-risk: see skill `test-first-coding` for what to test and when to stop.
+risk: see skill `feature-coding` for what to test and when to stop.
 
 | Layer | Gate |
 |---|---|

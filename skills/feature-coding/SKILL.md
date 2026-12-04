@@ -1,5 +1,5 @@
 ---
-name: test-first-coding
+name: feature-coding
 description: Implementation of technical requirements or features, code first, with proportionate, risk-based tests tagged by requirement ID. Use for /flow draft code, /flow quick, /flow fix and for coding without /flow.
 ---
 

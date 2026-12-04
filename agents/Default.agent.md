@@ -8,7 +8,7 @@ handoffs:
     send: false
   - label: Write code and tests
     agent: coder
-    prompt: Implement the technical requirements in scope, or the quick change, using the test-first-coding skill.
+    prompt: Implement the technical requirements in scope, or the quick change, using the feature-coding skill.
     send: false
   - label: Run gate (use a new chat)
     agent: verifier

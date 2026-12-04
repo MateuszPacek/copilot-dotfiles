@@ -32,7 +32,7 @@ Invoked as `/flow <action> [argument]`. No action means `status`.
 - status: read only workflow/state.md. Report feature, layer, gates, open issues and the next suggested action.
 - start FEATURE NAME: confirm the slug with the user, require a clean git tree, create feat/SLUG/br from the default branch, fill workflow/state.md.
 - draft br, prd or tr: skill requirements-authoring. In the stacked workflow, create the layer branch from its parent branch first if it does not exist; feature-workflow TR work stays on the feature branch.
-- draft code: skill test-first-coding. In the stacked workflow, use feat/SLUG/code from feat/SLUG/tr; in the feature workflow, use the feature branch.
+- draft code: skill feature-coding. In the stacked workflow, use feat/SLUG/code from feat/SLUG/tr; in the feature workflow, use the feature branch.
 - feature start PRODUCT NAME: confirm the product, name, scope and base; for a feature, confirm whether it is standalone or a capability child. For a capability, confirm the approved feature scope. Require a clean git tree; create only the requested branch and record its parent or base and scope in the "Feature workflows" table in workflow/state.md. Add the table if missing, preserving existing state. Start each child in a separate requested action from its recorded capability parent.
 - draft feature: skill requirements-authoring, section "Feature-based PRD tree". Draft or change the feature file, its capability files and the feature register; record BR gaps and report them. TR and code for the feature then use draft tr and draft code on the same branch.
 - convert prd: follow `~/.copilot/workflows/prd-restructure.md`. Run only the next step that workflow/state.md shows, report its check and stop. Step 0 always waits for the user's confirmation of the capability list.
@@ -46,7 +46,7 @@ For a bug fix or a small change that needs no new or changed requirement. No req
 
 1. State the change and its success check in one or two lines. Ask only if the change itself is unclear.
 2. Require a clean git tree and create `fix/SLUG` from the default branch, or the branch the user names.
-3. Change the code following skill test-first-coding: a bug fix gets one regression test; a small change gets tests only for new logic with real risk.
+3. Change the code following skill feature-coding: a bug fix gets one regression test; a small change gets tests only for new logic with real risk.
 4. Run the test command from workflow/config.md and show the result. Add one line to "Quick changes" in workflow/state.md (branch, description, test result).
 5. Stop and propose the full workflow if the change needs a requirement change, touches more than one component, or grows past about five files.
 

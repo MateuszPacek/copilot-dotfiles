@@ -32,6 +32,6 @@ Add `--label` values from issue_labels in workflow/config.md if set. The body li
 
 1. Read the issue and the gate report it names.
 2. Create `fix/ISSUE-SLUG` from the failing layer's branch.
-3. Fix the smallest cause, following skill test-first-coding. Do not edit requirements to make tests pass.
+3. Fix the smallest cause, following skill feature-coding. Do not edit requirements to make tests pass.
 4. Run the failing tests locally first; re-run the failed gate through the verifier only when they pass. At most 2 gate attempts, then stop and report.
 5. On PASS, ask before pushing, then open a PR with the failing layer branch as base and "Refs #ISSUE" in the body. Do not write "Fixes": the base is not the default branch, so the issue would not close.
