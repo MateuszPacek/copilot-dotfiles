@@ -124,7 +124,7 @@ gates.
 | Variants | not applicable | A new variant is a new row in `variants.md`; a new policy is a new feature |
 | How | TR | TR for the touched components only |
 | Code | Test-first | Test-first, tests tagged with requirement IDs |
-| Gate | Layer gate | PRD, TR and code gates on the approved feature scope |
+| Gate | Layer gate | PRD and TR approval gates, then code, PRD verification and TR verification gates on the approved feature scope |
 
 Branches:
 - Main workflow: unchanged, `feat/<slug>/<layer>`.
@@ -132,8 +132,9 @@ Branches:
 - Capability: `feat/<product>/<capability-name>` is a parent branch based on the default branch, or the branch the user names. For each feature in the approved capability scope, create a `feat/<product>/<feature-name>` child from the parent and target its PR to the parent. Create one branch per requested action; record the parent, base and approved scope in workflow state. Branch names are lowercase with hyphens; the recorded base, not the name, defines the relationship.
 
 Before a feature branch is merged, its feature must be implemented and the
-applicable PRD, TR and code gates must pass for its current commit. Coding may
-start before the PRD gate. Before the
+applicable PRD and TR approval gates and its code, PRD verification and TR
+verification gates must pass for its current commit. Coding may start before
+the PRD approval gate. Before the
 capability parent is merged, every approved feature child must have been merged
 into it and the applicable gates must pass for the integrated scope at the
 parent's final commit. There are no implementation exceptions.

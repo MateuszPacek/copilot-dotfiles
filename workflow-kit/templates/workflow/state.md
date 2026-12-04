@@ -18,8 +18,8 @@ Memory for agents. Keep this file short. Update it after every action.
 
 ## Gates
 
-| Layer | Verdict | Commit | Report | Date |
-|---|---|---|---|---|
+| Layer | Stage | Verdict | Commit | Report | Date |
+|---|---|---|---|---|---|
 
 ## Feature workflows
 

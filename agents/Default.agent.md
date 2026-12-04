@@ -12,7 +12,7 @@ handoffs:
     send: false
   - label: Run gate (use a new chat)
     agent: verifier
-    prompt: Run the gate for the layer named above using the gate-verification skill.
+    prompt: Run the gate named above (br, prd, tr, code, prd-verify or tr-verify) using the gate-verification skill.
     send: false
 ---
 

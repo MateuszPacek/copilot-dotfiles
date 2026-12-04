@@ -35,9 +35,9 @@ Create stacked branches in order:
 | Layer | Branch | Parent branch | Gate |
 |---|---|---|---|
 | BR | `feat/<slug>/br` | default branch | Each BR links to a KPI with a measurable target, pass threshold and data source |
-| PRD | `feat/<slug>/prd` | `feat/<slug>/br` | Functional tests pass and cover PRD IDs |
-| TR | `feat/<slug>/tr` | `feat/<slug>/prd` | Integration tests pass and cover TR IDs |
-| Code | `feat/<slug>/code` | `feat/<slug>/tr` | Unit tests pass and cover TR IDs |
+| PRD | `feat/<slug>/prd` | `feat/<slug>/br` | Approval: structure, diagrams, no placeholders, no open review findings, parents, open items done |
+| TR | `feat/<slug>/tr` | `feat/<slug>/prd` | Approval: the same checks as the PRD approval |
+| Code | `feat/<slug>/code` | `feat/<slug>/tr` | Unit tests pass and cover TR IDs; PRD verification (functional tests cover PRD IDs) and TR verification (integration tests cover TR IDs) pass |
 
 PRD trees are feature-based: products, capabilities, features, requirements
 and AC, with a rules catalogue and, for products with variants, a variant

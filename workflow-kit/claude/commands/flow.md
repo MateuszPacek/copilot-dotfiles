@@ -10,5 +10,5 @@ If the action is empty, run status.
 - draft feature: follow requirements-authoring (section "Feature-based PRD tree") in the main conversation.
 - feature start, convert prd: follow workflow-manager in the main conversation; convert prd runs one step and stops.
 - draft code: follow test-first-coding in the main conversation.
-- gate LAYER: delegate to the verifier subagent, relay its verdict, then ask before filing an issue.
+- gate GATE (br, prd, tr, code, prd-verify, tr-verify): delegate to the verifier subagent, relay its verdict, then ask before filing an issue.
 - pr, issue, fix: follow git-workflow.
