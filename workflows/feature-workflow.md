@@ -124,11 +124,25 @@ gates.
 | Variants | not applicable | A new variant is a new row in `variants.md`; a new policy is a new feature |
 | How | TR | TR for the touched components only |
 | Code | Test-first | Test-first, tests tagged with requirement IDs |
-| Gate | Layer gate | PRD gate on the feature, then TR and code gates as in the main workflow |
+| Gate | Layer gate | PRD, TR and code gates on the approved feature scope |
 
 Branches:
 - Main workflow: unchanged, `feat/<slug>/<layer>`.
-- Feature workflow: `feat/<product>/<feature-name>` for work on one feature, `feat/<product>/<capability-name>` for work across several features of one capability. Lowercase with hyphens. Base: the default branch, or the branch the user names.
+- Standalone feature: `feat/<product>/<feature-name>` implements one feature. Its base and PR target are the default branch, or the branch the user names.
+- Capability: `feat/<product>/<capability-name>` is a parent branch based on the default branch, or the branch the user names. For each feature in the approved capability scope, create a `feat/<product>/<feature-name>` child from the parent and target its PR to the parent. Create one branch per requested action; record the parent, base and approved scope in workflow state. Branch names are lowercase with hyphens; the recorded base, not the name, defines the relationship.
 
-`workflow/state.md` lists open feature workflows in its "Feature workflows"
-table: branch, feature or capability IDs, current step and last gate.
+Before a feature branch is merged, its feature must be implemented and the
+applicable PRD, TR and code gates must pass for its current commit. Coding may
+start before the PRD gate. Before the
+capability parent is merged, every approved feature child must have been merged
+into it and the applicable gates must pass for the integrated scope at the
+parent's final commit. There are no implementation exceptions.
+
+Record implementation evidence (source and test paths), gate reports and
+commits in `workflow/state.md`, with the feature or capability IDs, branch,
+parent and base, child status and current step. Before recommending a merge,
+check the evidence against the approved scope and current commit; for a parent,
+also verify that each child was merged using PR or Git evidence. Warn explicitly
+if evidence is missing or incomplete. Follow existing PR creation prerequisites,
+including for draft PRs. These checks are procedural, not automated merge
+enforcement; the user performs the merge.

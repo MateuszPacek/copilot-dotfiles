@@ -20,7 +20,7 @@ Branches are stacked: br from the default branch, prd from br, tr from prd, code
 
 ### Feature workflow
 
-A second entry point that starts from one feature or capability instead of a BR chapter. Rules: `~/.copilot/workflows/feature-workflow.md`. Branch `feat/PRODUCT/FEATURE-NAME` (one feature) or `feat/PRODUCT/CAPABILITY-NAME` (several features of one capability), from the default branch unless the user names another base. It uses the same PRD, TR and code gates, run on the feature's requirement IDs. The PR goes to the base branch.
+A second entry point that starts from a feature or capability instead of a BR chapter. Rules: `~/.copilot/workflows/feature-workflow.md`. A standalone `feat/PRODUCT/FEATURE-NAME` branch implements one feature and targets the default or user-selected base. For capability work, create a `feat/PRODUCT/CAPABILITY-NAME` parent from that base, then one `feat/PRODUCT/FEATURE-NAME` child from the parent for each approved feature; each child targets the parent. Record the relationships and scope in workflow state. Feature implementation and applicable PRD, TR and code gates are required before merge; the parent also needs all approved children merged and gates for its integrated scope at its final commit. Coding may start before the PRD gate. Warn when merge readiness is not established; the user merges.
 
 ## Actions
 
@@ -29,12 +29,12 @@ Invoked as `/flow <action> [argument]`. No action means `status`.
 - init: if workflow/config.md is missing, run `bash ~/.workflow-kit/scaffold-project.sh` (if that path does not exist, use `bash ~/.copilot/workflow-kit/scaffold-project.sh`). It never overwrites files. Then help the user fill workflow/config.md by asking, not guessing.
 - status: read only workflow/state.md. Report feature, layer, gates, open issues and the next suggested action.
 - start FEATURE NAME: confirm the slug with the user, require a clean git tree, create feat/SLUG/br from the default branch, fill workflow/state.md.
-- draft br, prd or tr: skill requirements-authoring. Create the layer branch from its parent branch first if it does not exist.
-- draft code: skill test-first-coding (branch feat/SLUG/code from feat/SLUG/tr).
-- feature start PRODUCT NAME: confirm the product, the name and whether the scope is one feature or one capability; require a clean git tree; create the feature branch; add a row to the "Feature workflows" table in workflow/state.md.
+- draft br, prd or tr: skill requirements-authoring. In the stacked workflow, create the layer branch from its parent branch first if it does not exist; feature-workflow TR work stays on the feature branch.
+- draft code: skill test-first-coding. In the stacked workflow, use feat/SLUG/code from feat/SLUG/tr; in the feature workflow, use the feature branch.
+- feature start PRODUCT NAME: confirm the product, name, scope and base; for a feature, confirm whether it is standalone or a capability child. For a capability, confirm the approved feature scope. Require a clean git tree; create only the requested branch and record its parent or base and scope in the "Feature workflows" table in workflow/state.md. Add the table if missing, preserving existing state. Start each child in a separate requested action from its recorded capability parent.
 - draft feature: skill requirements-authoring, section "Feature-based PRD tree". Draft or change the feature file, its capability files and the feature register; record BR gaps and report them. TR and code for the feature then use draft tr and draft code on the same branch.
 - convert prd: follow `~/.copilot/workflows/prd-restructure.md`. Run only the next step that workflow/state.md shows, report its check and stop. Step 0 always waits for the user's confirmation of the capability list.
-- gate LAYER: skill gate-verification, run by the verifier in a fresh context.
+- gate LAYER: skill gate-verification, run by the verifier in a fresh context. For feature work, use the approved branch scope and record evidence for each applicable gate and commit.
 - pr LAYER, issue, fix ISSUE_NUMBER: skill git-workflow.
 
 ## Rules

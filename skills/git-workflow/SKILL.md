@@ -9,16 +9,16 @@ Uses `git` and `gh`. If `gh auth status` fails, tell the user to run `gh auth lo
 
 ## Branches
 
-Names: feat/SLUG/br, feat/SLUG/prd, feat/SLUG/tr, feat/SLUG/code. Create each from its parent branch with `git switch -c BRANCH PARENT`. Feature workflow: one branch feat/PRODUCT/FEATURE-NAME or feat/PRODUCT/CAPABILITY-NAME from the default branch (or the base the user names); its PR goes to that base and needs a PASS for the feature's current HEAD. Require a clean working tree first. Push with `git push -u origin BRANCH` after the user agrees.
+Names: feat/SLUG/br, feat/SLUG/prd, feat/SLUG/tr, feat/SLUG/code. Create each from its parent branch with `git switch -c BRANCH PARENT`. Feature workflow: create a standalone feat/PRODUCT/FEATURE-NAME or capability parent feat/PRODUCT/CAPABILITY-NAME from the default branch or the base the user names. Create each capability feature child feat/PRODUCT/FEATURE-NAME from its recorded parent in a separate requested action. A standalone feature or capability parent targets its base; a feature child targets its capability parent. Require a clean working tree first. Push with `git push -u origin BRANCH` after the user agrees.
 
 ## Staged PR (`/flow pr LAYER`)
 
 Allowed only when workflow/state.md shows PASS for the branch's current HEAD commit. If not, say so and propose the gate.
-The base is the PR base from skill workflow-manager. Write the body to a temporary file: requirement IDs covered, gate report path, link to the parent layer. Then run:
+The base is the PR base from skill workflow-manager. For feature work, check and report merge readiness: each feature must be implemented and its applicable PRD, TR and code gates must pass for its current commit; a capability parent also needs all approved children merged and applicable gates passed for its integrated scope at its final commit. Check implementation and gate evidence from workflow state against the approved scope and current commit; verify each child merge using PR or Git evidence. Cite the evidence and warn explicitly if readiness is not established. These procedural checks do not enforce a merge. Existing PR creation prerequisites apply to draft PRs too. Write the body to a temporary file: requirement IDs covered, gate report path, link to the parent layer or capability parent where applicable. Then run:
 
 `gh pr create --base BASE --head BRANCH --title "[LAYER] FEATURE" --body-file FILE`
 
-Add `--draft` when workflow/config.md says pr_mode is draft, leave it out when ready, and if blank ask and record the answer. Record the PR URL in workflow/state.md. Never merge. Remind the user of the merge order: code to tr, tr to prd, prd to br, br to the default branch.
+Add `--draft` when workflow/config.md says pr_mode is draft, leave it out when ready, and if blank ask and record the answer. Record the PR URL in workflow/state.md. Never merge. For stacked layers, remind the user of the merge order: code to tr, tr to prd, prd to br, br to the default branch. For capability work, remind the user to merge feature children into the parent before merging the parent to its base.
 
 ## Failure issue (`/flow issue`)
 

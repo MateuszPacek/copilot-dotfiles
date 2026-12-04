@@ -59,8 +59,10 @@ requires a passing gate for the current HEAD and follows `pr_mode` in
 `workflow/config.md`.
 
 A second entry point, the feature workflow, starts from a feature request
-instead of a BR chapter and uses `feat/<product>/<feature-name>` or
-`feat/<product>/<capability-name>` branches; see
+instead of a BR chapter. A standalone feature uses
+`feat/<product>/<feature-name>`; capability work uses a
+`feat/<product>/<capability-name>` parent and one feature child per scoped
+feature. Implementation and applicable gates are required before merge; see
 [feature-workflow.md](feature-workflow.md).
 
 The fix action is optional and user-triggered. It creates a new issue branch,
