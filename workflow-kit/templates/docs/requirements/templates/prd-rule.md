@@ -11,4 +11,5 @@ A rule is a domain rule that several features or products enforce. Rule IDs `PRD
 - **Used by:** <PRD-F-NNNN>
 - **Children:** <TR IDs, or none yet>
 - **Verification level:** Test (tag a test at any level with the requirement ID), Inspection, or Covered by <requirement ID>
+- **Release:** <first release version, or backlog; delete this line if the project does not plan releases>
 - **Status:** draft

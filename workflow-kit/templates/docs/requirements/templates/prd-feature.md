@@ -27,4 +27,5 @@ Diagrams are requirements: see skill requirements-diagrams.
   - AC1: Given <context>, when <action>, then <observable result>
 - **Children:** <TR IDs, or none yet>
 - **Verification level:** Test (tag a test at any level with the requirement ID), Inspection, or Covered by <requirement ID>
+- **Release:** <first release version, or backlog; delete this line if the project does not plan releases>
 - **Status:** draft
