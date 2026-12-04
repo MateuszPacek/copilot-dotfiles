@@ -150,5 +150,111 @@ class CheckRequirements(unittest.TestCase):
         self.has(errors, "is not a requirement ID")
 
 
+def capability(cid, features, extra=""):
+    return f"# {cid} Deck selection\n- **Product:** 05 Game\n- **Features:** {features}\n\n{extra}"
+
+
+def feature(fid, caps, head="", body=""):
+    return f"# {fid} Feature\n- **Capabilities:** {caps}\n- **Parent:** BR-02-01-001\n{head}\n{body}"
+
+
+# A feature-based product (05) next to the path-based products, as during a conversion.
+FEATURE_TREE = {
+    "prd/README.md": "# Feature register\n\n| PRD-F-0001 | PRD-F-0002 | PRD-F-0003 |\n",
+    "prd/id-map.md": "| Old | New |\n|---|---|\n| PRD-02-03-001 | PRD-F-0001-001 |\n",
+    "prd/05-game/variants.md": "# Variants\n\n## Ranked\n- Deck rule: PRD-F-0001\n",
+    "prd/05-game/01-decks/_capability.md": capability("PRD-C-05-01", "PRD-F-0001, PRD-F-0002", req("PRD-C-05-01-001")),
+    "prd/05-game/01-decks/single-deck.md": feature("PRD-F-0001", "PRD-C-05-01", body="## Feature acceptance\n- FA1: x\n\n" + req("PRD-F-0001-001") + req("PRD-F-0001-002", "none (BR gap: to be raised)")),
+    "prd/05-game/01-decks/conquest.md": feature("PRD-F-0002", "PRD-C-05-01, PRD-C-05-02", "- **Depends on:** PRD-F-0001, PRD-C-05-01-001\n- **Rules:** PRD-R-0001\n", req("PRD-F-0002-001", extra="- **Uses:** PRD-F-0001-001\n")),
+    "prd/05-game/02-competition/_capability.md": capability("PRD-C-05-02", "PRD-F-0002, PRD-F-0003"),
+    "prd/05-game/02-competition/tournament.md": feature("PRD-F-0003", "PRD-C-05-02", "- **Composed of:** PRD-F-0002\n", req("PRD-F-0003-001")),
+    "prd/06-rules/factions.md": req("PRD-R-0001"),
+    "tr/02-client/02-api.md": req("TR-02-02-001", "PRD-F-0003-001") + req("TR-02-02-002", "PRD-R-0001"),
+}
+
+
+def run_features(changes=None, remove=()):
+    files = dict(FEATURE_TREE)
+    files.update(changes or {})
+    for r in remove:
+        files.pop(r)
+    return run(files)
+
+
+class CheckFeatureTree(unittest.TestCase):
+    def has(self, errors, text):
+        self.assertTrue(any(text in e for e in errors), errors)
+
+    def test_mixed_tree_passes(self):
+        errors, counts = run_features()
+        self.assertEqual(errors, [])
+        self.assertEqual(counts["PRD"], 11 + 6)
+        self.assertEqual(counts["TR"], 3)
+
+    def test_capability_id_follows_folder(self):
+        errors, _ = run_features({"prd/05-game/01-decks/_capability.md": capability("PRD-C-05-09", "PRD-F-0001, PRD-F-0002")})
+        self.has(errors, "title must start with PRD-C-05-01")
+
+    def test_capability_folder_depth(self):
+        errors, _ = run_features({"prd/05-game/01-decks/03-deep/_capability.md": capability("PRD-C-05-01-03", "")})
+        self.has(errors, "sits directly in a product folder")
+
+    def test_feature_needs_id_title(self):
+        errors, _ = run_features({"prd/05-game/01-decks/single-deck.md": "# Single deck\n- **Capabilities:** PRD-C-05-01\n"})
+        self.has(errors, "title must start with a feature ID")
+
+    def test_feature_id_unique_across_repo(self):
+        errors, _ = run_features({"prd/05-game/02-competition/ladder.md": feature("PRD-F-0001", "PRD-C-05-02")})
+        self.has(errors, "PRD-F-0001 is defined twice")
+
+    def test_requirement_must_belong_to_feature(self):
+        errors, _ = run_features({"prd/05-game/02-competition/tournament.md": feature("PRD-F-0003", "PRD-C-05-02", body=req("PRD-F-0009-001"))})
+        self.has(errors, "is not a requirement ID (PRD-F-0003-NNN)")
+
+    def test_feature_must_name_its_home_capability(self):
+        errors, _ = run_features({"prd/05-game/02-competition/tournament.md": feature("PRD-F-0003", "PRD-C-05-01", body=req("PRD-F-0003-001"))})
+        self.has(errors, "sits in PRD-C-05-02 but does not name it")
+
+    def test_capability_and_feature_must_list_each_other(self):
+        errors, _ = run_features({"prd/05-game/02-competition/_capability.md": capability("PRD-C-05-02", "PRD-F-0003")})
+        self.has(errors, "PRD-F-0002 names PRD-C-05-02, but PRD-C-05-02 does not list PRD-F-0002")
+
+    def test_capability_lists_unknown_feature(self):
+        errors, _ = run_features({"prd/05-game/02-competition/_capability.md": capability("PRD-C-05-02", "PRD-F-0002, PRD-F-0003, PRD-F-0099")})
+        self.has(errors, "names PRD-F-0099, which does not exist")
+
+    def test_unknown_link_fails(self):
+        errors, _ = run_features({"prd/05-game/01-decks/conquest.md": feature("PRD-F-0002", "PRD-C-05-01, PRD-C-05-02", "- **Rules:** PRD-R-0042\n", req("PRD-F-0002-001"))})
+        self.has(errors, "Rules names PRD-R-0042, which does not exist")
+
+    def test_unknown_uses_fails(self):
+        errors, _ = run_features({"prd/05-game/02-competition/tournament.md": feature("PRD-F-0003", "PRD-C-05-02", body=req("PRD-F-0003-001", extra="- **Uses:** PRD-F-0001-009\n"))})
+        self.has(errors, "Uses PRD-F-0001-009, which does not exist")
+
+    def test_feature_missing_from_register(self):
+        errors, _ = run_features({"prd/README.md": "| PRD-F-0001 | PRD-F-0002 |\n"})
+        self.has(errors, "PRD-F-0003 is not listed in the feature register")
+
+    def test_variant_names_unknown_feature(self):
+        errors, _ = run_features({"prd/05-game/variants.md": "- PRD-F-0077\n"})
+        self.has(errors, "names PRD-F-0077, which does not exist")
+
+    def test_rule_heading_format(self):
+        errors, _ = run_features({"prd/06-rules/factions.md": req("PRD-R-01")})
+        self.has(errors, "is not a requirement ID (PRD-R-NNNN)")
+
+    def test_tr_parent_new_id_unknown(self):
+        errors, _ = run_features({"tr/02-client/02-api.md": req("TR-02-02-001", "PRD-F-0003-009")})
+        self.has(errors, "Parent PRD-F-0003-009 does not exist")
+
+    def test_feature_requirement_needs_parent(self):
+        errors, _ = run_features({"prd/05-game/02-competition/tournament.md": feature("PRD-F-0003", "PRD-C-05-02", body="## PRD-F-0003-001 Title\n- **Statement:** x\n")})
+        self.has(errors, "PRD-F-0003-001 has no Parent field")
+
+    def test_unnumbered_file_outside_capability_fails(self):
+        errors, _ = run_features({"prd/02-app/notes.md": req("PRD-02-09-001")})
+        self.has(errors, "name must be NN-lowercase-name")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
