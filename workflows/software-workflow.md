@@ -39,9 +39,9 @@ uncovered requirements fail the gate.
 | Layer | Gate |
 |---|---|
 | BR | Each business requirement links to a KPI with a target, measurable pass threshold and data source |
-| PRD | Functional tests pass and cover PRD IDs |
-| TR | Integration tests pass and cover TR IDs |
-| Code | Unit tests pass and cover TR IDs; zero collected tests is a failure |
+| PRD | Approval (`gate prd`, before code): structure, diagrams, no placeholders, no open review findings, parents, open items done. Verification (`gate prd-verify`, with the code): functional tests pass and cover PRD IDs |
+| TR | Approval (`gate tr`): the same checks as the PRD approval. Verification (`gate tr-verify`, with the code): integration tests pass and cover TR IDs |
+| Code | Unit tests pass and cover TR IDs; zero collected tests is a failure. The code PR also needs PRD and TR verification PASS |
 
 The verifier checks only the selected layer, records the commit SHA, per-ID
 results and evidence in `workflow/gates/`, and updates `workflow/state.md`.
@@ -55,7 +55,7 @@ Use stacked branches: `feat/<slug>/br` from the default branch,
 `feat/<slug>/prd` from BR, `feat/<slug>/tr` from PRD, and
 `feat/<slug>/code` from TR. Passing layers use pull requests into their parent
 branch. The user merges them bottom-up; agents never merge. PR creation
-requires a passing gate for the current HEAD and follows `pr_mode` in
+requires a passing gate for the current HEAD (approval for PRD and TR; code, PRD verification and TR verification for code) and follows `pr_mode` in
 `workflow/config.md`.
 
 A second entry point, the feature workflow, starts from a feature request
