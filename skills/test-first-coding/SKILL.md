@@ -1,6 +1,6 @@
 ---
 name: test-first-coding
-description: Implementation of technical requirements with proportionate, risk-based tests tagged by requirement ID. Use for /flow draft code, /flow quick and /flow fix.
+description: Implementation of technical requirements or features, code first, with proportionate, risk-based tests tagged by requirement ID. Use for /flow draft code, /flow quick, /flow fix and for coding without /flow.
 ---
 
 # Solution coding
@@ -9,9 +9,11 @@ The goal is working, well-designed code. Tests are a tool to reach it, not the o
 
 ## Procedure
 
+Without `/flow`, skip this procedure: work feature by feature as in "Coding without /flow" in `~/.copilot/workflows/software-workflow.md`, and apply "What to test" and "Stop rules" below.
+
 1. Read workflow/state.md, workflow/config.md (stack and test commands; ask if blank) and the TR chapter files in docs/requirements/tr/ that you implement. Read PRD chapter files in docs/requirements/prd/ only for the PRD IDs that your TRs link to.
 2. Confirm with the user which TR IDs are in scope. Work on one TR at a time, smallest vertical slice first.
-3. Design first: read the code you will touch and decide the shape of the change. Then write the code and its tests together. Write the test first when the expected behaviour is clear and the test is cheap; it is not required.
+3. Design first: read the code you will touch and decide the shape of the change. TDD is off by default: write the code, then the tests for its behaviour. Write tests first only when the user asks for TDD.
 4. Test scope (see "What to test"). Before writing tests, list them in one short line each with the IDs they cover. Ask the user only if the list has more than one test per acceptance criterion.
 5. Tag each test with the requirement IDs it verifies, in its name or a comment, for example `TR-02-01-003`. One test can carry several IDs. A requirement whose Verification level is `Inspection` or `Covered by <ID>` needs no test of its own.
 6. Do not edit requirement files during the code action. If a requirement is wrong or untestable, stop and tell the user: in the stacked workflow the fix belongs on that requirement's own branch; in the feature workflow it belongs in a separate requirements action on the same feature branch.

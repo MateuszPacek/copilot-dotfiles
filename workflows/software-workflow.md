@@ -17,6 +17,26 @@ independent of the authoring work; run the Copilot verifier in a fresh chat.
 Claude Code runs requirements and coding in the main conversation and the
 verifier as a subagent. Do not claim that a visible agent selection changed.
 
+## Coding without /flow
+
+This is the default for coding requests that do not use `/flow`.
+
+- Feature based: split the request into features, each one behaviour that a
+  user or administrator can observe (the "Feature" term in
+  [feature-workflow.md](feature-workflow.md)). Confirm the list when there is
+  more than one. Build one feature at a time as a complete vertical slice, run
+  its tests and report before starting the next.
+- If the project has a feature-based PRD tree (`PRD-F-NNNN` IDs), name the
+  feature IDs each change touches and tag its tests with them. Do not create or
+  edit requirement files, branches per layer, gates or workflow state unless
+  the user asks.
+- TDD off: write the code first, then tests for the feature's observable
+  behaviour. Write tests first only when the user asks for TDD.
+- Test scope and stop rules follow skill `test-first-coding` ("What to test"
+  and "Stop rules"): run the existing tests for the touched code, add a test for
+  a bug fix or for new logic with real risk, and do not build test
+  infrastructure unless asked.
+
 ## Requirements and gates
 
 The workflow is business requirements (BR) -> product requirements (PRD) ->
