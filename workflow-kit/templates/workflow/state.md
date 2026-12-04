@@ -21,6 +21,13 @@ Memory for agents. Keep this file short. Update it after every action.
 | Layer | Verdict | Commit | Report | Date |
 |---|---|---|---|---|
 
+## Feature workflows
+
+| Branch | Feature or capability IDs | Step | Last gate |
+|---|---|---|---|
+
+## Conversion decisions
+
 ## Open issues
 
 ## Next action
