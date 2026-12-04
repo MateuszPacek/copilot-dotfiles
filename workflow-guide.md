@@ -39,6 +39,14 @@ Create stacked branches in order:
 | TR | `feat/<slug>/tr` | `feat/<slug>/prd` | Integration tests pass and cover TR IDs |
 | Code | `feat/<slug>/code` | `feat/<slug>/tr` | Unit tests pass and cover TR IDs |
 
+PRD trees are feature-based: products, capabilities, features, requirements
+and AC, with a rules catalogue and, for products with variants, a variant
+catalogue. See [workflows/feature-workflow.md](workflows/feature-workflow.md).
+Start work on one feature or capability with `/flow feature start <product>
+<name>` and draft it with `/flow draft feature`. Convert an existing
+path-based PRD tree with `/flow convert prd`, one step per call
+([workflows/prd-restructure.md](workflows/prd-restructure.md)).
+
 Passing layers use staged pull requests into their parent branch. The user
 merges pull requests bottom-up; agents never merge. A failed gate produces a
 report. Ask before filing an issue. A gate result is valid only for its

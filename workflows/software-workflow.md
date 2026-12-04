@@ -26,9 +26,13 @@ models describe behavior independently of implementation choices where a
 suitable model can be produced. Technical work includes software design and a
 technical specification linked to product requirements and models.
 
-Use stable path-based IDs (`BR-02-02-001`, `KPI-02-02-001`, `PRD-02-04-02-003`,
-`TR-02-01-003`) that follow the BR, KPI, PRD and TR folder trees and never reuse a
-retired ID. Requirements link to their parents and children. Acceptance
+Use stable path-based IDs (`BR-02-02-001`, `KPI-02-02-001`, `TR-02-01-003`)
+that follow the BR, KPI and TR folder trees and never reuse a retired ID. New
+PRD trees are feature-based (capabilities `PRD-C-02-05`, features
+`PRD-F-0042`, requirements `PRD-F-0042-003`, rules `PRD-R-0007`); see
+[feature-workflow.md](feature-workflow.md). Existing path-based PRD trees
+(`PRD-02-04-02-003`) stay valid until they are converted with
+[prd-restructure.md](prd-restructure.md). Requirements link to their parents and children. Acceptance
 criteria must be measurable. Tests identify the requirement they verify;
 uncovered requirements fail the gate.
 
@@ -53,6 +57,11 @@ Use stacked branches: `feat/<slug>/br` from the default branch,
 branch. The user merges them bottom-up; agents never merge. PR creation
 requires a passing gate for the current HEAD and follows `pr_mode` in
 `workflow/config.md`.
+
+A second entry point, the feature workflow, starts from a feature request
+instead of a BR chapter and uses `feat/<product>/<feature-name>` or
+`feat/<product>/<capability-name>` branches; see
+[feature-workflow.md](feature-workflow.md).
 
 The fix action is optional and user-triggered. It creates a new issue branch,
 does not edit requirements, and stops after at most two attempts.
