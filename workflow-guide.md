@@ -1,9 +1,10 @@
 # Workflow guide
 
 The workflow is business requirements (BR) -> product requirements (PRD) ->
-technical requirements (TR) -> code. Gates run in reverse: KPI definition,
-functional tests, integration tests, then unit tests. Use `/flow <action>` for
-one action at a time.
+technical requirements (TR) -> code. PRD and TR are approved before code; one
+`verify` gate checks the code before its PR. Use `/flow <action>` for one action
+at a time. For a bug fix or a small change that needs no requirement change,
+use `/flow quick <description>`: code, a regression test, the test command, a PR.
 
 ## Copilot
 
@@ -41,7 +42,7 @@ Create stacked branches in order:
 | BR | `feat/<slug>/br` | default branch | Each BR links to a KPI with a measurable target, pass threshold and data source |
 | PRD | `feat/<slug>/prd` | `feat/<slug>/br` | Approval: structure, diagrams, no placeholders, no open review findings, parents, open items done |
 | TR | `feat/<slug>/tr` | `feat/<slug>/prd` | Approval: the same checks as the PRD approval |
-| Code | `feat/<slug>/code` | `feat/<slug>/tr` | Unit tests pass and cover TR IDs; PRD verification (functional tests cover PRD IDs) and TR verification (integration tests cover TR IDs) pass |
+| Code | `feat/<slug>/code` | `feat/<slug>/tr` | Verify: the configured tests pass and every PRD and TR ID meets its verification level (a tagged test at any level, inspection, or covered by another ID) |
 
 PRD trees are feature-based: products, capabilities, features, requirements
 and AC, with a rules catalogue and, for products with variants, a variant

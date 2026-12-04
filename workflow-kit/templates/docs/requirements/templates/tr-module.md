@@ -26,5 +26,5 @@ flowchart LR
 - **Interfaces and constraints:** <inputs, outputs, limits, dependencies>
 - **Acceptance criteria:**
   - AC1: <measurable condition with a threshold>
-- **Verification level:** Integration test (tag tests with the TR ID); unit tests for module detail
+- **Verification level:** Test (tag a test at any level with the requirement ID), Inspection, or Covered by <requirement ID>
 - **Status:** draft

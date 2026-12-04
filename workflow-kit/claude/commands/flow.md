@@ -1,5 +1,5 @@
 ---
-description: Workflow manager. Run one step - init, status, start, feature start, draft, convert prd, gate, pr, issue or fix.
+description: Workflow manager. Run one step - init, status, start, feature start, draft, quick, convert prd, gate, pr, issue or fix.
 argument-hint: <action> [layer | feature name | product and name | issue number]
 ---
 
@@ -9,6 +9,6 @@ If the action is empty, run status.
 - draft br, prd or tr: follow requirements-authoring in the main conversation because the interview needs the user.
 - draft feature: follow requirements-authoring (section "Feature-based PRD tree") in the main conversation.
 - feature start, convert prd: follow workflow-manager in the main conversation; convert prd runs one step and stops.
-- draft code: follow test-first-coding in the main conversation.
-- gate GATE (br, prd, tr, code, prd-verify, tr-verify): delegate to the verifier subagent, relay its verdict, then ask before filing an issue.
+- draft code, quick: follow feature-coding in the main conversation (quick: see "Quick path" in workflow-manager).
+- gate GATE (br, prd, tr, verify): delegate to the verifier subagent, relay its verdict, then ask before filing an issue.
 - pr, issue, fix: follow git-workflow.

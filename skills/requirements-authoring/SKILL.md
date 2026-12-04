@@ -21,7 +21,7 @@ Files live in docs/requirements/ as folder trees: br/ and kpi/ (one file per BR 
 - One requirement is one statement using "shall". Atomic, unambiguous, and solution-neutral in BR and PRD.
 - Every requirement has Statement, Parent (not for BR), Acceptance criteria, Verification level and Status. List children in the parent.
 - Acceptance criteria are measurable: a number, a threshold or an observable behaviour. "Fast", "easy" and "robust" are not criteria.
-- Verification level: BR is the KPI definition, PRD is a functional test, TR is an integration test (unit tests for module detail).
+- Verification level: BR is the KPI definition. PRD and TR use one of: `Test` (one test at the cheapest level that can observe it, tagged with the ID), `Inspection` (the verifier reads the code; use for constraints, configuration and wording that a test would only restate), or `Covered by <ID>` (another requirement's test already shows it). Prefer `Inspection` or `Covered by` when a dedicated test would add no confidence.
 - No orphans: every PRD links to a BR and every TR links to a PRD.
 - Remove every template placeholder written in angle brackets before you finish.
 - Diagrams: when a layer needs a component, flow, state or sequence diagram, follow skill requirements-diagrams. A diagram is a requirement; every node and connection is a requirement ID, and those requirements carry the content. Run its check before you finish.
