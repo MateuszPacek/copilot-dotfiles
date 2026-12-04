@@ -5,11 +5,11 @@ description: Interview-first authoring of business, product and technical requir
 
 # Requirements authoring
 
-Files live in docs/requirements/ as folder trees: br/ and kpi/ (one file per BR chapter, KPI tree mirrors the BR tree), prd/ and tr/ (one file per module). Chapter templates are in docs/requirements/templates/. Keep their structure.
+Files live in docs/requirements/ as folder trees: br/ and kpi/ (one file per BR chapter, KPI tree mirrors the BR tree), prd/ (feature-based: one file per feature, see below; older projects may still use one file per module) and tr/ (one file per module). Chapter templates are in docs/requirements/templates/. Keep their structure.
 
 ## Procedure
 
-1. Read workflow/state.md, docs/glossary.md, the layer's tree README (br/README.md, prd/README.md or tr/README.md) and only the parent requirements you need (PRD parent is BR, TR parent is PRD, BR has none).
+1. Read workflow/state.md, docs/glossary.md, the layer's tree README (br/README.md, prd/README.md or tr/README.md) and only the parent requirements you need (PRD parent is BR, TR parent is PRD, BR has none). For a feature-based PRD tree, also read `~/.copilot/workflows/feature-workflow.md`.
 2. Use the grilling skill to interview the user before drafting. Stop when the user says it is enough, read your summary back and get a yes before drafting.
 3. Draft or edit the chapter files. Create a chapter file from the template only when work on that module starts. Edit only the requirements that are affected.
 4. Check every requirement against the rules below, run both checks (`python3 ~/.copilot/skills/requirements-authoring/check_requirements.py` and `python3 ~/.copilot/skills/requirements-diagrams/check_diagrams.py`) and fix failures before showing the result.
@@ -17,7 +17,7 @@ Files live in docs/requirements/ as folder trees: br/ and kpi/ (one file per BR 
 
 ## Rules
 
-- IDs: BR, KPI, PRD and TR IDs follow the folder tree (see below). Never renumber or reuse an ID; retire it with Status: deprecated, or record it in the tree README when a reorganisation retires it.
+- IDs: BR, KPI, TR and path-based PRD IDs follow the folder tree (see below); feature-based PRD IDs follow "Feature-based PRD tree". Never renumber or reuse an ID; retire it with Status: deprecated, or record it in the tree README when a reorganisation retires it.
 - One requirement is one statement using "shall". Atomic, unambiguous, and solution-neutral in BR and PRD.
 - Every requirement has Statement, Parent (not for BR), Acceptance criteria, Verification level and Status. List children in the parent.
 - Acceptance criteria are measurable: a number, a threshold or an observable behaviour. "Fast", "easy" and "robust" are not criteria.
@@ -44,7 +44,18 @@ Files live in docs/requirements/ as folder trees: br/ and kpi/ (one file per BR 
 - Numbers are fixed once assigned. A new module takes the next free number; a removed number is retired, recorded in the tree README and never reused. Record every assigned number in the tree README.
 - An interface requirement names the modules it connects in `- **Connects:** 02-05-01, 02-05-02` and lives in the lowest chapter that contains all of them: the shared folder's `_index.md`, or `01-general.md` when the modules are in different products.
 - Abstraction: PRD describes what a player or administrator can observe; TR describes components, interfaces, data and limits. If changing the technology changes the statement, it is TR. If only a developer or a tool can observe it, it is TR. PRD uses glossary terms; TR names components and interfaces.
-- `check_requirements.py` checks names, numbers, ID-to-location match, duplicates, interface placement and Parent links. Self-test: `python3 -I ~/.copilot/skills/requirements-authoring/test_check_requirements.py`.
+- `check_requirements.py` checks names, numbers, ID-to-location match, duplicates, interface placement and Parent links, and the feature-based PRD tree (capabilities, features, rules, register, links). Self-test: `python3 -I ~/.copilot/skills/requirements-authoring/test_check_requirements.py`.
+
+## Feature-based PRD tree
+
+New PRD trees use this structure. Full rules, classification table and variant axes: `~/.copilot/workflows/feature-workflow.md`. Converting a path-based tree: `~/.copilot/workflows/prd-restructure.md`.
+
+- `prd/01-general.md` holds interfaces between products (`PRD-01-NNN`). Product folders `NN-<product>/` hold capability folders `NN-<capability>/`, each with a `_capability.md` (`PRD-C-PP-CC`, shared requirements `PRD-C-PP-CC-RRR`) and one unnumbered file per feature (`PRD-F-NNNN` in the title, requirements `PRD-F-NNNN-RRR`). The rules catalogue is the folder `NN-rules/` (`PRD-R-NNNN`). A product with variants has `variants.md`.
+- Feature and rule numbers are global, frozen and never reused. The feature register `prd/README.md` lists every feature and the next free numbers.
+- Depth is fixed: product, capability, feature, requirement, AC. Use links (`Depends on`, `Uses`, `Composed of`, `Rules`) instead of deeper folders.
+- A feature names its capabilities (including its own folder) in `Capabilities`; each capability lists it in `Features`. A requirement has one ID; other features reference it in `Uses`.
+- Every requirement names a BR in `Parent`, or `none (BR gap: <reason>)` until the user resolves the gap. Report every BR gap to the user.
+- Templates: `prd-capability.md`, `prd-feature.md`, `prd-rule.md`, `prd-variants.md`. `check_requirements.py` checks this structure, and accepts path-based and feature-based PRD files in one tree during a conversion.
 
 ## KPI definition (kpi/ tree)
 

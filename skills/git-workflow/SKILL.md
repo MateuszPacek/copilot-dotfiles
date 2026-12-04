@@ -9,7 +9,7 @@ Uses `git` and `gh`. If `gh auth status` fails, tell the user to run `gh auth lo
 
 ## Branches
 
-Names: feat/SLUG/br, feat/SLUG/prd, feat/SLUG/tr, feat/SLUG/code. Create each from its parent branch with `git switch -c BRANCH PARENT`. Require a clean working tree first. Push with `git push -u origin BRANCH` after the user agrees.
+Names: feat/SLUG/br, feat/SLUG/prd, feat/SLUG/tr, feat/SLUG/code. Create each from its parent branch with `git switch -c BRANCH PARENT`. Feature workflow: one branch feat/PRODUCT/FEATURE-NAME or feat/PRODUCT/CAPABILITY-NAME from the default branch (or the base the user names); its PR goes to that base and needs a PASS for the feature's current HEAD. Require a clean working tree first. Push with `git push -u origin BRANCH` after the user agrees.
 
 ## Staged PR (`/flow pr LAYER`)
 

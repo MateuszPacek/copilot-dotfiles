@@ -1,6 +1,6 @@
 ---
 name: workflow-manager
-description: Workflow manager for the business requirements, product requirements, technical requirements and code chain with test gates, stacked branches and PRs. Use when the user runs /flow, starts a feature, asks for status, the next layer, a gate, a PR, a failure issue or an automated fix, or when the repo contains an workflow/ folder.
+description: Workflow manager for the business requirements, product requirements, technical requirements and code chain with test gates, stacked branches and PRs, plus the feature workflow and PRD conversion. Use when the user runs /flow, starts a feature, asks for status, the next layer, a gate, a PR, a failure issue, an automated fix or a PRD conversion, or when the repo contains an workflow/ folder.
 ---
 
 # Workflow manager
@@ -18,6 +18,10 @@ The user is the orchestrator. Do one action per request, report, and stop. Never
 
 Branches are stacked: br from the default branch, prd from br, tr from prd, code from tr. Work goes top-down. PRs merge bottom-up: code to tr, tr to prd, prd to br, br to the default branch. The user merges; you never do.
 
+### Feature workflow
+
+A second entry point that starts from one feature or capability instead of a BR chapter. Rules: `~/.copilot/workflows/feature-workflow.md`. Branch `feat/PRODUCT/FEATURE-NAME` (one feature) or `feat/PRODUCT/CAPABILITY-NAME` (several features of one capability), from the default branch unless the user names another base. It uses the same PRD, TR and code gates, run on the feature's requirement IDs. The PR goes to the base branch.
+
 ## Actions
 
 Invoked as `/flow <action> [argument]`. No action means `status`.
@@ -27,6 +31,9 @@ Invoked as `/flow <action> [argument]`. No action means `status`.
 - start FEATURE NAME: confirm the slug with the user, require a clean git tree, create feat/SLUG/br from the default branch, fill workflow/state.md.
 - draft br, prd or tr: skill requirements-authoring. Create the layer branch from its parent branch first if it does not exist.
 - draft code: skill test-first-coding (branch feat/SLUG/code from feat/SLUG/tr).
+- feature start PRODUCT NAME: confirm the product, the name and whether the scope is one feature or one capability; require a clean git tree; create the feature branch; add a row to the "Feature workflows" table in workflow/state.md.
+- draft feature: skill requirements-authoring, section "Feature-based PRD tree". Draft or change the feature file, its capability files and the feature register; record BR gaps and report them. TR and code for the feature then use draft tr and draft code on the same branch.
+- convert prd: follow `~/.copilot/workflows/prd-restructure.md`. Run only the next step that workflow/state.md shows, report its check and stop. Step 0 always waits for the user's confirmation of the capability list.
 - gate LAYER: skill gate-verification, run by the verifier in a fresh context.
 - pr LAYER, issue, fix ISSUE_NUMBER: skill git-workflow.
 
