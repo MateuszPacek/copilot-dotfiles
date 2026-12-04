@@ -77,6 +77,12 @@ def run(prd=PRD, multi=MULTI, tr=TR):
 
 
 class CheckDiagrams(unittest.TestCase):
+    def test_feature_based_ids_pass(self):
+        new = PRD.replace("PRD-02-05-001", "PRD-F-0042-001").replace("PRD-02-05-002", "PRD-C-02-05-001").replace("PRD-02-05-003", "PRD-R-0007")
+        errors, count = run(prd=new, multi=MULTI.replace("PRD-02-05-003", "PRD-R-0007"))
+        self.assertEqual(errors, [])
+        self.assertEqual(count, 2)
+
     def test_valid_set_passes(self):
         errors, count = run()
         self.assertEqual(errors, [])

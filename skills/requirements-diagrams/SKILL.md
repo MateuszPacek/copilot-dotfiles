@@ -35,7 +35,7 @@ Layer is BR, PRD, TR or a list for multi-layer diagrams. Status is draft, approv
 
 ## Element rules
 
-1. Every node and every connection carries exactly one requirement ID (for example BR-02-01-001, PRD-02-05-001 or TR-02-01-003) at the start of its label, followed by a short name.
+1. Every node and every connection carries exactly one requirement ID (for example BR-02-01-001, PRD-02-05-001, PRD-F-0042-003, PRD-C-02-05-001, PRD-R-0007 or TR-02-01-003) at the start of its label, followed by a short name.
 2. That requirement exists and lists the diagram in its `Diagram` field, for example `- **Diagram:** DIA-001`. A requirement in several diagrams lists all of them, comma-separated.
 3. Every requirement whose `Diagram` field names a diagram appears in that diagram.
 4. One element per line. Use only these forms:

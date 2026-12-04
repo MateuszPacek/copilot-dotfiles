@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-REQ_ID = r"(?:(?:BR|PRD|TR)(?:-\d{2})+-\d{3})"
+REQ_ID = r"(?:PRD-F-\d{4}-\d{3}|PRD-C-\d{2}-\d{2}-\d{3}|PRD-R-\d{4}|(?:BR|PRD|TR)(?:-\d{2})+-\d{3})"
 REQ_HEAD = re.compile(rf"^## ({REQ_ID})\b", re.M)
 DIA_HEAD = re.compile(r"^## (DIA-\d{3})\b", re.M)
 DIA_FIELD = re.compile(r"^- \*\*Diagram:\*\*(.*)$", re.M)
