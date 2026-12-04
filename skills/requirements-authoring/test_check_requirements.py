@@ -150,6 +150,57 @@ class CheckRequirements(unittest.TestCase):
         self.has(errors, "is not a requirement ID")
 
 
+VALUES = "# Values\n\n| ID | Name | Value | Unit |\n|---|---|---|---|\n| VAL-02-01-001 | Launch date | 31 March 2027 | date |\n"
+VALUE_USE = brq("BR-02-01-001", "KPI-02-01-001") + "  - AC1: Available on or before [VAL-02-01-001: 31 March 2027]; see `[VAL-ID: value]`.\n" + brq("BR-02-01-002", "KPI-02-01-002, KPI-02-01-003")
+WITH_VALUES = {"kpi/values.md": VALUES, "br/02-common/01-product.md": VALUE_USE}
+
+
+def target(text):
+    return {**WITH_VALUES, "kpi/03-scope-a/02-finance.md": kpi("KPI-03-02-001", "BR-03-02-001") + f"- **Target:** {text}\n"}
+
+
+class CheckValues(unittest.TestCase):
+    def has(self, errors, text):
+        self.assertTrue(any(text in e for e in errors), errors)
+
+    def test_values_file_passes_and_counts(self):
+        errors, counts = run(WITH_VALUES)
+        self.assertEqual(errors, [])
+        self.assertEqual(counts["VAL"], 1)
+
+    def test_no_values_file_adds_no_count(self):
+        _, counts = run()
+        self.assertNotIn("VAL", counts)
+
+    def test_value_mismatch_fails(self):
+        errors, _ = run(target("[VAL-02-01-001: 30 March 2027]"))
+        self.has(errors, "does not match the value in values.md")
+
+    def test_unknown_value_fails(self):
+        errors, _ = run(target("[VAL-02-01-009: 5]"))
+        self.has(errors, "value VAL-02-01-009 does not exist")
+
+    def test_unused_value_fails(self):
+        errors, _ = run({**WITH_VALUES, "kpi/values.md": VALUES + "| VAL-03-02-001 | Spare | 5 | count |\n"})
+        self.has(errors, "VAL-03-02-001 is not used")
+
+    def test_loose_value_reference_fails(self):
+        errors, _ = run(target("VAL-02-01-001"))
+        self.has(errors, "without the form [VAL-ID: value]")
+
+    def test_duplicate_value_fails(self):
+        errors, _ = run({**WITH_VALUES, "kpi/values.md": VALUES + "| VAL-02-01-001 | Again | 31 March 2027 | date |\n"})
+        self.has(errors, "VAL-02-01-001 is defined twice")
+
+    def test_bad_value_id_fails(self):
+        errors, _ = run({**WITH_VALUES, "kpi/values.md": VALUES + "| VAL-2-1 | Bad | 1 | count |\n"})
+        self.has(errors, "is not a value ID")
+
+    def test_reference_without_values_file_fails(self):
+        errors, _ = run({"br/02-common/01-product.md": VALUE_USE})
+        self.has(errors, "references values, but")
+
+
 def capability(cid, features, extra=""):
     return f"# {cid} Deck selection\n- **Product:** 05 Game\n- **Features:** {features}\n\n{extra}"
 
