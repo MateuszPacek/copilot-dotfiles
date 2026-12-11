@@ -306,6 +306,31 @@ class CheckFeatureTree(unittest.TestCase):
         errors, _ = run_features({"prd/02-app/notes.md": req("PRD-02-09-001")})
         self.has(errors, "name must be NN-lowercase-name")
 
+    def test_tbd_without_owner_fails(self):
+        errors, _ = run({"prd/02-app/03-reports.md": req("PRD-02-03-001", extra="- **Acceptance criteria:** AC1 response time TBD\n")})
+        self.has(errors, "PRD-02-03-001 Acceptance criteria has an open placeholder 'TBD' without an owner")
+
+    def test_angle_placeholder_without_owner_fails(self):
+        errors, _ = run({"tr/02-client/01-ui.md": req("TR-02-01-001", "<PRD parent>")})
+        self.has(errors, "TR-02-01-001 Parent has an open placeholder '<PRD parent>' without an owner")
+
+    def test_todo_and_question_marks_fail(self):
+        errors, _ = run({"br/02-common/01-product.md": brq("BR-02-01-001", "KPI-02-01-001") + brq("BR-02-01-002", "KPI-02-01-002, KPI-02-01-003").replace("shall work.", "shall work ???.").replace("KPI-02-01-003", "KPI-02-01-003 TODO", 1)})
+        self.has(errors, "BR-02-01-002 Statement has an open placeholder '???'")
+        self.has(errors, "BR-02-01-002 KPI has an open placeholder 'TODO'")
+
+    def test_placeholder_with_owner_passes(self):
+        errors, _ = run({"prd/02-app/03-reports.md": req("PRD-02-03-001", extra="- **Acceptance criteria:** AC1 response time TBD (owner: PO)\n")})
+        self.assertEqual(errors, [])
+
+    def test_placeholder_in_inline_code_passes(self):
+        errors, _ = run({"tr/02-client/01-ui.md": req("TR-02-01-001", "PRD-02-04-02-003", extra="- **Statement:** The API returns `List<Item>`.\n")})
+        self.assertEqual(errors, [])
+
+    def test_placeholder_outside_field_passes(self):
+        errors, _ = run({"prd/02-app/03-reports.md": req("PRD-02-03-001") + "Notes: TBD by the team.\n"})
+        self.assertEqual(errors, [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

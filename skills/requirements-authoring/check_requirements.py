@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the BR, KPI, PRD and TR folder trees: file names, IDs, interface placement, parents, BR-KPI links and value references.
+"""Check the BR, KPI, PRD and TR folder trees: file names, IDs, interface placement, parents, BR-KPI links, value references and open placeholders.
 
 Reads docs/requirements/br/, kpi/, prd/ and tr/ under ROOT (default: the
 current folder). Prints one line per error and exits 1 on any error, 0 otherwise.
@@ -24,6 +24,9 @@ FEATURE_ACCEPTANCE = "Feature acceptance"
 FIELD = r"^- \*\*{}:\*\*(.*)$"
 CODE = re.compile(r"^\d{2}(?:-\d{2})*$")
 PLACEHOLDER = re.compile(r"<[A-Za-z][^<>]*>")
+OPEN_ITEM = re.compile(r"<[A-Za-z][^<>]*>|\bTBD\b|\bTODO\b|\?\?\?")
+OWNER = re.compile(r"\bowner\s*:", re.I)
+FIELD_LINE = re.compile(r"^- \*\*([^*]+):\*\*(.*)$", re.M)
 VALUES_FILE = "values.md"
 IGNORED = {"README.md", VALUES_FILE}
 VAL_ID = re.compile(r"^VAL-\d{2}(?:-\d{2})*-\d{3}$")
@@ -139,6 +142,15 @@ def lowest_common(codes_list):
             break
         common.append(level[0])
     return common
+
+
+def check_open_items(rel, rid, body, errors):
+    """A requirement field must not keep a placeholder (TBD, TODO, ???, <...>) unless the same line names an owner."""
+    for m in FIELD_LINE.finditer(body):
+        line = re.sub(r"`[^`]*`", "", m.group(0))
+        found = OPEN_ITEM.search(line)
+        if found and not OWNER.search(line):
+            errors.append(f"{rel}: {rid} {m.group(1).strip()} has an open placeholder '{found.group(0)}' without an owner (add 'owner: <name>' on the same line or resolve it)")
 
 
 def check_kpi_link(prefix, rel, rid, codes, body, ids, bodies, errors):
@@ -345,6 +357,9 @@ def check(root):
                 prd["variants"].append((rel, text))
             else:
                 check_feature_file(f, rel, kind, codes, text, ids, parsed, prd, errors)
+    for prefix in LAYERS.values():
+        for rel, rid, codes, body, modules, _ in parsed[prefix]:
+            check_open_items(rel, rid, body, errors)
     for prefix in ("BR", "KPI"):
         for rel, rid, codes, body, modules, _ in parsed[prefix]:
             check_kpi_link(prefix, rel, rid, codes, body, ids, bodies, errors)
