@@ -24,7 +24,7 @@ Files live in docs/requirements/ as folder trees: br/ and kpi/ (one file per BR 
 - Acceptance criteria are measurable: a number, a threshold or an observable behaviour. "Fast", "easy" and "robust" are not criteria.
 - Verification level: BR is the KPI definition. PRD and TR use one of: `Test` (one test at the cheapest level that can observe it, tagged with the ID), `Inspection` (the verifier reads the code; use for constraints, configuration and wording that a test would only restate), or `Covered by <ID>` (another requirement's test already shows it). Prefer `Inspection` or `Covered by` when a dedicated test would add no confidence.
 - No orphans: every PRD links to a BR and every TR links to a PRD.
-- Remove every template placeholder written in angle brackets before you finish.
+- Remove every template placeholder written in angle brackets before you finish. An open item that must stay (`TBD`, `TODO`, `???` or `<...>` in a requirement field) names its owner on the same line, for example `TBD (owner: PO)`; the check reports any open item without an owner. The approval gate still fails any angle-bracket placeholder.
 - Diagrams: when a layer needs a component, flow, state or sequence diagram, follow skill requirements-diagrams. A diagram is a requirement; every node and connection is a requirement ID, and those requirements carry the content. Run its check before you finish.
 - If the repo or user folder already has a requirement-writing skill (for example req-creator), apply its quality rules as well.
 
@@ -45,7 +45,7 @@ Files live in docs/requirements/ as folder trees: br/ and kpi/ (one file per BR 
 - Numbers are fixed once assigned. A new module takes the next free number; a removed number is retired, recorded in the tree README and never reused. Record every assigned number in the tree README.
 - An interface requirement names the modules it connects in `- **Connects:** 02-05-01, 02-05-02` and lives in the lowest chapter that contains all of them: the shared folder's `_index.md`, or `01-general.md` when the modules are in different products.
 - Abstraction: PRD describes what a player or administrator can observe; TR describes components, interfaces, data and limits. If changing the technology changes the statement, it is TR. If only a developer or a tool can observe it, it is TR. PRD uses glossary terms; TR names components and interfaces.
-- `check_requirements.py` checks names, numbers, ID-to-location match, duplicates, interface placement and Parent links, the feature-based PRD tree (capabilities, features, rules, register, links) and the optional values file. Self-test: `python3 -I ~/.copilot/skills/requirements-authoring/test_check_requirements.py`.
+- `check_requirements.py` checks names, numbers, ID-to-location match, duplicates, interface placement and Parent links, the feature-based PRD tree (capabilities, features, rules, register, links), the optional values file, and open placeholders without an owner in requirement fields. Self-test: `python3 -I ~/.copilot/skills/requirements-authoring/test_check_requirements.py`.
 
 ## Values file (optional)
 

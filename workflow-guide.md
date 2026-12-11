@@ -14,8 +14,10 @@ Use `Default` as the coordinator. It hands requirements work to
 `prompts/flow.prompt.md` file provides `/flow`; if it is not listed, configure
 `chat.promptFilesLocations` for `~/.copilot/prompts`.
 `prompts/doc-review.prompt.md` provides `/doc-review <paths>`: a read-only
-consistency and completeness review of the requirements or architecture files
-you name. It writes one report to `workflow/reviews/`. In Claude Code the same
+consistency and completeness review of the requirements, architecture, code
+(files, folders or a git range such as `main..HEAD`) or plan files you name,
+with an optional focus. It gives a result for every checklist item and writes
+one report to `workflow/reviews/`, named with the profiles it covers. In Claude Code the same
 command is installed with the workflow kit.
 
 ## Claude Code
