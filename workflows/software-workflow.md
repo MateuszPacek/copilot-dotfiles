@@ -61,8 +61,8 @@ risk: see skill `feature-coding` for what to test and when to stop.
 
 | Layer | Gate |
 |---|---|
-| BR | Each business requirement links to a KPI with a target, measurable pass threshold and data source |
-| PRD | Approval (`gate prd`, before code): structure, diagrams, no placeholders, no open review findings, parents, open items done |
+| BR | `gate br`: doc-review passes (no open finding), and each business requirement links to a KPI with a target, measurable pass threshold and data source |
+| PRD | Approval (`gate prd`, before code): doc-review passes (no open finding), structure, diagrams, no placeholders, parents, open items done |
 | TR | Approval (`gate tr`): the same checks as the PRD approval |
 | Code | Verify (`gate verify`, once, before the code PR): the configured test commands pass and every PRD and TR ID in scope meets its verification level |
 

@@ -58,9 +58,10 @@ You review; you do not fix. Find everything that would stop the next reader of t
    - Every finding has a file path, an ID or line, and an exact quote.
    - No finding is a style preference (move it to Notes), and no finding repeats another.
    - Every question states the decision, the reason, the effect and a recommended answer.
+   - Every finding has Status `open`.
    - The report contains no private data.
    - `git status` shows no change to a reviewed file.
-7. Write the report, commit and push it, then reply with the summary.
+7. Write the report, commit and push it, then reply with the summary. In gate mode, write the report only (see "Gate mode").
 
 ## Common checklist (all profiles)
 ### A. Contradictions
@@ -157,13 +158,20 @@ Write `workflow/reviews/doc-review-<profiles>-<YYYYMMDD-HHMM>.md` (create `workf
    Then the skipped items, each with the reason.
 4. Findings table, ordered by severity then by ID:
 
-| # | Severity | Type | Item | ID | File | Evidence (quote) | Problem for the next reader | Question with recommended answer |
-|---|---|---|---|---|---|---|---|---|
+| # | Severity | Type | Item | ID | File | Evidence (quote) | Problem for the next reader | Question with recommended answer | Status |
+|---|---|---|---|---|---|---|---|---|---|
 
    Write each question so the user can decide it: state the decision, the reason, the effect and a recommended answer.
+   Status is `open` for every new finding. Later it changes to `fixed`, `accepted: <reason>` or `rejected: <reason>` (action `findings` in skill workflow-manager). Only `open` counts as an open finding.
 5. Notes: style preferences and other observations that are not findings, without a severity.
 6. Known gaps from `workflow/state.md` and open placeholders with an owner (not counted as findings).
 7. Files reviewed, files read only for context, and paths in scope not reviewed (with the reason).
+
+## Gate mode
+Skill gate-verification runs this review as the first step of gates `br`, `prd` and `tr`. In gate mode:
+- The scope is the layer's files (br/ and kpi/, prd/ or tr/, or the approved feature scope); there is no focus. Do not ask for a scope.
+- Write the report as above, then return its path and the number of open findings to the gate. Do not commit or push, and do not wait for the user; the gate reports the result.
+- Decisions recorded under "Review decisions" in `workflow/state.md` (`accepted` or `rejected` findings) are not raised again, unless the file text changed in a way that the decision does not cover.
 
 A Code or Plan report is not a review of a requirement layer. Only a report whose `<profiles>` include the layer (`br-kpi`, `prd` or `tr`) counts for that layer's review closure in `gate-verification`.
 

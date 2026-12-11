@@ -31,6 +31,11 @@ Memory for agents. Keep this file short. Update it after every action.
 | Branch | Description | Test result | PR |
 |---|---|---|---|
 
+## Review decisions
+
+| Report | # | ID | Decision | Reason |
+|---|---|---|---|---|
+
 ## Conversion decisions
 
 ## Open issues

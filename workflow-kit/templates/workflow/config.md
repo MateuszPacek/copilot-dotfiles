@@ -9,3 +9,4 @@ Only the main test command is required. Write `none` for a test level the projec
 - Functional test command (or none):
 - pr_mode (draft or ready):
 - issue_labels (optional, comma separated):
+- auto_gate_after_review (on or off; default off): on starts the gate again when the last open review finding is closed

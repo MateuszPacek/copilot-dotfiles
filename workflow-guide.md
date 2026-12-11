@@ -20,6 +20,15 @@ with an optional focus. It gives a result for every checklist item and writes
 one report to `workflow/reviews/`, named with the profiles it covers. In Claude Code the same
 command is installed with the workflow kit.
 
+Gates `br`, `prd` and `tr` start with doc-review on the layer and pass only if
+that review lists no open finding. Decide each finding with
+`/flow findings <layer>`: `fixed`, `accepted: <reason>` or `rejected: <reason>`.
+Accepted and rejected findings are recorded in `workflow/state.md` and are not
+raised again. With `auto_gate_after_review: on` in `workflow/config.md`, the
+gate starts again by itself when the last open finding is closed (Claude Code:
+verifier subagent; Copilot: verifier as a subagent if the subagent tool is
+available, otherwise the gate handoff). Default is `off`.
+
 ## Claude Code
 
 In a Codespace, run `bash ~/.copilot/workflow-kit/install-claude.sh`. It
@@ -41,8 +50,8 @@ Create stacked branches in order:
 
 | Layer | Branch | Parent branch | Gate |
 |---|---|---|---|
-| BR | `feat/<slug>/br` | default branch | Each BR links to a KPI with a measurable target, pass threshold and data source |
-| PRD | `feat/<slug>/prd` | `feat/<slug>/br` | Approval: structure, diagrams, no placeholders, no open review findings, parents, open items done |
+| BR | `feat/<slug>/br` | default branch | doc-review passes (no open finding), and each BR links to a KPI with a measurable target, pass threshold and data source |
+| PRD | `feat/<slug>/prd` | `feat/<slug>/br` | Approval: doc-review passes (no open finding), structure, diagrams, no placeholders, parents, open items done |
 | TR | `feat/<slug>/tr` | `feat/<slug>/prd` | Approval: the same checks as the PRD approval |
 | Code | `feat/<slug>/code` | `feat/<slug>/tr` | Verify: the configured tests pass and every PRD and TR ID meets its verification level (a tagged test at any level, inspection, or covered by another ID) |
 
