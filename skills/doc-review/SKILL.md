@@ -46,6 +46,7 @@ You review; you do not fix. Find everything that would stop the next reader of t
 1. Run the checks that exist for the scope and record each result:
    - BR, KPI, PRD, TR: `python3 -I ~/.copilot/skills/requirements-authoring/check_requirements.py`
    - PRD, TR, Architecture: `python3 -I ~/.copilot/skills/requirements-diagrams/check_diagrams.py`
+   - Any `README.md` in scope, or a folder that contains one: `python3 -I ~/.copilot/skills/doc-review/check_readme_links.py` (rules: "README links")
    - Code: each test command in `workflow/config.md` that is not `none`, once. These commands do not change the reviewed files. If `workflow/config.md` does not exist or has no test command, record "not checked" with the reason; do not invent a command.
    Skills folder: `~/.copilot/skills/`, or `~/.claude/skills/` in Claude Code; run from the project root. If a check script does not exist, record "not checked" with the reason.
 2. Select the checklist items: the common checklist and the checklist of each profile in scope. Put the focus items first. List every item that does not apply, with the reason (for example, `C3` does not apply to a plan that stores no data).
@@ -89,6 +90,13 @@ You review; you do not fix. Find everything that would stop the next reader of t
 - D2: Retired IDs that are still referenced; Children lists that do not match the Parents of the next layer.
 - D3: Statements that should be split (several independent rules) or merged (the same rule twice).
 - D4: Missing fields required by the template or the authoring skill; README number tables out of date.
+- D5: A `README.md` that mentions a file, folder, diagram or requirement of the repository without a link, or links to the file but not to the heading of the section it means (see "README links").
+
+## README links
+- In a `README.md`, every mention of a document, diagram, requirement, template, folder or other file of the same repository is a relative Markdown link to it.
+- When the mention is about a section, diagram or requirement, the link includes its heading anchor, for example `[Feature register](prd/README.md#feature-register)`.
+- Mentions of things outside the repository (for example `~/.copilot/...` paths, skill names, files that a template only gives as an example) stay as code text.
+- Check: `check_readme_links.py [ROOT]` reads every `README.md` under ROOT (default: current folder). It fails on a mention, as code text or as a plain path, that resolves to an existing file or folder (from the README's folder or any folder above it) without a link, on a link target that does not exist or is outside ROOT, and on an anchor that matches no heading. It cannot tell whether a mention means a section; review that under D5. Self-test of the checker: `python3 -I ~/.copilot/skills/doc-review/test_check_readme_links.py`.
 
 ## Profile checklists
 ### BR/KPI (type E)
