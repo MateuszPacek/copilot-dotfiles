@@ -8,7 +8,7 @@ feature-based PRD structure and the feature workflow are in
 [workflows/feature-workflow.md](workflows/feature-workflow.md); converting an
 existing PRD tree is in [workflows/prd-restructure.md](workflows/prd-restructure.md).
 
-The root `install.sh` installs personal Copilot customizations into a new
+The root [install.sh](install.sh) installs personal Copilot customizations into a new
 Codespace. The optional Claude Code route uses
-`workflow-kit/install-claude.sh`. Review changes and follow company policy
+[workflow-kit/install-claude.sh](workflow-kit/install-claude.sh). Review changes and follow company policy
 before publishing this repository.

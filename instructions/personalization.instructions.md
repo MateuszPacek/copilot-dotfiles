@@ -33,6 +33,12 @@ Use the existing task plan or approved record as the source of truth. Do not cre
 - Use specific free-text alternatives, not generic optional fields. Explain an optional field's purpose and when to leave it blank.
 - For interviews and specifications, use `/grill-me` to sharpen or stress-test when requested. Finish with agreed request, scope, limits, and success checks. An interview grants no edit permission.
 
+## README links
+
+- In a `README.md`, mention every document, diagram, requirement, template, folder or other file of the same repository as a relative Markdown link to it. When the mention is about a section, diagram or requirement, link to its heading anchor, for example `[Feature register](prd/README.md#feature-register)`.
+- Keep mentions of things outside the repository, for example `~/.copilot/...` paths or skill names, as code text.
+- After you change a `README.md`, run `python3 -I ~/.copilot/skills/doc-review/check_readme_links.py` from the repository root and fix every error. Rules: skill `doc-review`, section "README links".
+
 ## Load applicable procedures
 
 Read each applicable procedure before its work, unless its current contents are already available:
