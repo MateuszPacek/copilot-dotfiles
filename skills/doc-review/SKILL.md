@@ -125,7 +125,7 @@ You review; you do not fix. Find everything that would stop the next reader of t
 - ARC3: Components without a stated responsibility, owner or deployment place; interfaces without direction, protocol or carried data.
 - ARC4: Components or interfaces that requirements mention but no diagram shows, and nodes that no requirement mentions.
 - ARC5: Single points of failure, trust boundaries and external systems that are drawn but have no requirement that handles them.
-- ARC6: Diagram IDs reused, renumbered or placed in the wrong file (one layer in the chapter file, several layers in `docs/diagrams/`).
+- ARC6: Diagram IDs reused, renumbered or placed in the wrong file (one layer in the chapter file, several layers in `docs/diagrams/`), or a diagram missing from the index in `docs/diagrams/README.md`.
 
 ### Code (type G)
 - K1: Correctness: the logic matches the requirement or the stated intent, and edge cases are handled.
