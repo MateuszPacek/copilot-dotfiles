@@ -13,6 +13,21 @@ A diagram is a requirement. It defines which components exist and how they conne
 - **Several layers:** one file per diagram in `docs/diagrams/`, named `DIA-NNN-short-name.md`, with one `## DIA-NNN title` section.
 - IDs are DIA-001, DIA-002 and so on, unique across the repository, never renumbered or reused. Retire a diagram with Status: deprecated.
 
+## Diagram index
+
+`docs/diagrams/README.md` lists every diagram in the repository, wherever it lives, in one table sorted by ID:
+
+~~~markdown
+| ID | Title | Short description |
+|---|---|---|
+| [DIA-001](../requirements/prd/02-game/05-collection/_index.md#dia-001-collection) | Collection | Cards from the vault to the deck builder. |
+~~~
+
+- The ID links to the diagram's `## DIA-NNN title` section: a path relative to `docs/diagrams/` and the GitHub anchor of the heading.
+- The short description is one sentence. It does not repeat the diagram or its requirements.
+- Add, rename or move a diagram and its row in the same commit. A deprecated diagram keeps its row, with "(deprecated)" after the title.
+- Template files and archived material are not listed.
+
 ## Diagram section
 
 ~~~markdown
@@ -52,4 +67,4 @@ Run from the repository root:
 python3 ~/.copilot/skills/requirements-diagrams/check_diagrams.py
 ```
 
-It reads every file under `docs/requirements/` except `templates/` and `README.md` files, and `docs/diagrams/*.md`, prints every error, and exits with code 1 on any error. Diagram sections that still contain template placeholders in angle brackets are skipped and listed; the gate placeholder check reports them for the layer being gated. Fix every error before you finish a draft. The gate runs the same check; any error is a FAIL. Self-test of the checker: `python3 -I ~/.copilot/skills/requirements-diagrams/test_check_diagrams.py`.
+It reads every file under `docs/requirements/` except `templates/` and `README.md` files, and `docs/diagrams/*.md`, checks the diagram index (every diagram listed once, no row for a diagram that does not exist, each link pointing to the file and heading of its diagram; with no diagrams, no index is needed), prints every error, and exits with code 1 on any error. Diagram sections that still contain template placeholders in angle brackets are skipped and listed; the gate placeholder check reports them for the layer being gated. Fix every error before you finish a draft. The gate runs the same check; any error is a FAIL. Self-test of the checker: `python3 -I ~/.copilot/skills/requirements-diagrams/test_check_diagrams.py`.

@@ -3,7 +3,8 @@
 
 Reads docs/requirements/ (folder trees, without templates/ and README.md files)
 and docs/diagrams/*.md under ROOT (default: current
-folder). Prints one line per error and exits 1 on any error, 0 otherwise.
+folder), and checks the diagram index in docs/diagrams/README.md.
+Prints one line per error and exits 1 on any error, 0 otherwise.
 Rules: skills/requirements-diagrams/SKILL.md.
 """
 import re
@@ -28,6 +29,8 @@ STATE_EDGE = re.compile(rf"^(\[\*\]|{KEY})\s*-->\s*(\[\*\]|{KEY})\s*(?::\s*(.*))
 STATE_SKIP = re.compile(r"^(direction\b|note\b|end note$|%%|\}$|classDef\b|class\b)")
 SEQ_PART = re.compile(rf"^(participant|actor)\s+({KEY})\s+as\s+(.+)$")
 SEQ_MSG = re.compile(rf"^({KEY})\s*(-{{1,2}}(?:>>|>|x|\)))\s*[+-]?({KEY})\s*:\s*(.*)$")
+INDEX_LINK = re.compile(r"\[(DIA-\d{3})\]\(([^)#\s]*)(?:#([^)\s]*))?\)")
+
 SEQ_SKIP = re.compile(r"^(autonumber$|loop\b|alt\b|else\b|opt\b|par\b|and\b|critical\b|break\b|rect\b|end$|Note\b|note\b|activate\b|deactivate\b|%%)")
 
 
@@ -38,6 +41,43 @@ def sections(text, head):
     for pos, ident in marks:
         end = min(s for s in starts if s > pos)
         yield ident, text[pos:end]
+
+
+def slug(heading):
+    """GitHub anchor of a Markdown heading text."""
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+
+
+def check_index(root, dia_files, dia_titles, skipped, errors):
+    """Check that docs/diagrams/README.md lists every diagram once, with a link to its section."""
+    index = root / "docs" / "diagrams" / "README.md"
+    if not dia_files:
+        return
+    if not index.is_file():
+        errors.append("docs/diagrams/README.md: missing; it must list every diagram with a link to its section")
+        return
+    listed = {}
+    for n, line in enumerate(index.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.lstrip().startswith("|"):
+            continue
+        for did, path, anchor in INDEX_LINK.findall(line):
+            where = f"docs/diagrams/README.md line {n}"
+            if did in listed:
+                errors.append(f"{where}: {did} is listed twice (also line {listed[did]})")
+                continue
+            listed[did] = n
+            if did in skipped:
+                continue
+            if did not in dia_files:
+                errors.append(f"{where}: {did} is listed but does not exist")
+                continue
+            target = (index.parent / path).resolve() if path else index.resolve()
+            if target != (root / dia_files[did]).resolve():
+                errors.append(f"{where}: {did} link points to {path!r}, but the diagram is in {dia_files[did]}")
+            elif anchor != slug(dia_titles[did]):
+                errors.append(f"{where}: {did} link anchor {anchor!r} does not match the section heading (#{slug(dia_titles[did])})")
+    for did in sorted(set(dia_files) - set(listed)):
+        errors.append(f"{did}: not listed in docs/diagrams/README.md")
 
 
 def label_id(label, where, errors):
@@ -116,7 +156,7 @@ def check(root):
     req = root / "docs" / "requirements"
     files = sorted(p for p in req.rglob("*.md") if "templates" not in p.relative_to(req).parts and p.name != "README.md")
     files += sorted(p for p in (root / "docs" / "diagrams").glob("*.md") if p.name != "README.md")
-    errors, reqs, diagrams, dia_files, skipped = [], {}, {}, {}, []
+    errors, reqs, diagrams, dia_files, dia_titles, skipped = [], {}, {}, {}, {}, []
     for f in files:
         text = f.read_text(encoding="utf-8")
         for rid, body in sections(text, REQ_HEAD):
@@ -138,6 +178,7 @@ def check(root):
             else:
                 diagrams[did] = parse_diagram(did, blocks[0], errors)
             dia_files[did] = str(f.relative_to(root))
+            dia_titles[did] = body.splitlines()[0][3:]
     for did, used in diagrams.items():
         for rid in sorted(used):
             if rid not in reqs:
@@ -152,6 +193,7 @@ def check(root):
                 errors.append(f"{rid}: Diagram field names {did}, which does not exist")
             elif rid not in diagrams[did]:
                 errors.append(f"{rid}: Diagram field names {did}, but {did} does not contain {rid}")
+    check_index(root, dia_files, dia_titles, skipped, errors)
     return errors, len(diagrams), skipped
 
 

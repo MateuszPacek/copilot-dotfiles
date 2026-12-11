@@ -60,7 +60,16 @@ TR = """# Technical Requirements
 """
 
 
-def run(prd=PRD, multi=MULTI, tr=TR):
+INDEX = """# Diagrams
+
+| ID | Title | Short description |
+|---|---|---|
+| [DIA-001](../requirements/prd/02-game/05-collection.md#dia-001-card-handling) | Card handling | Cards from library to shop. |
+| [DIA-002](DIA-002-turn.md#dia-002-turn) | Turn | One turn between client and server. |
+"""
+
+
+def run(prd=PRD, multi=MULTI, tr=TR, index=INDEX):
     with tempfile.TemporaryDirectory() as d:
         req = Path(d) / "docs" / "requirements"
         (req / "prd" / "02-game").mkdir(parents=True)
@@ -70,6 +79,8 @@ def run(prd=PRD, multi=MULTI, tr=TR):
         (req / "prd" / "02-game" / "05-collection.md").write_text(prd)
         (req / "tr" / "02-client.md").write_text(tr)
         (req / "templates" / "prd-module.md").write_text("## DIA-001 template copy must be ignored\n")
+        if index is not None:
+            (Path(d) / "docs" / "diagrams" / "README.md").write_text(index)
         if multi:
             (Path(d) / "docs" / "diagrams" / "DIA-002-turn.md").write_text(multi)
         errors, count, _ = check(d)
@@ -145,6 +156,35 @@ class CheckDiagrams(unittest.TestCase):
     def test_duplicate_diagram_id_fails(self):
         errors, _ = run(multi=MULTI.replace("DIA-002", "DIA-001"), tr=TR.replace("DIA-002", "DIA-001"))
         self.assertTrue(any("defined twice" in e for e in errors), errors)
+
+    def test_diagram_missing_from_index_fails(self):
+        errors, _ = run(index=INDEX.replace("| [DIA-002](DIA-002-turn.md#dia-002-turn) | Turn | One turn between client and server. |\n", ""))
+        self.assertTrue(any("DIA-002: not listed" in e for e in errors), errors)
+
+    def test_missing_index_file_fails(self):
+        errors, _ = run(index=None)
+        self.assertTrue(any("README.md: missing" in e for e in errors), errors)
+
+    def test_index_row_for_unknown_diagram_fails(self):
+        errors, _ = run(index=INDEX + "| [DIA-009](DIA-009-x.md#dia-009-x) | X | Unknown. |\n")
+        self.assertTrue(any("DIA-009 is listed but does not exist" in e for e in errors), errors)
+
+    def test_index_link_to_wrong_file_fails(self):
+        errors, _ = run(index=INDEX.replace("(DIA-002-turn.md#", "(DIA-002-old.md#"))
+        self.assertTrue(any("link points to" in e for e in errors), errors)
+
+    def test_index_link_to_wrong_section_fails(self):
+        errors, _ = run(index=INDEX.replace("#dia-001-card-handling", "#dia-001-cards"))
+        self.assertTrue(any("does not match the section heading" in e for e in errors), errors)
+
+    def test_index_row_listed_twice_fails(self):
+        errors, _ = run(index=INDEX + "| [DIA-002](DIA-002-turn.md#dia-002-turn) | Turn | Again. |\n")
+        self.assertTrue(any("listed twice" in e for e in errors), errors)
+
+    def test_no_diagrams_needs_no_index(self):
+        errors, count = run(prd="# Product Requirements\n\n## PRD-02-05-004 Unrelated\n", multi=None, tr="# TR\n", index=None)
+        self.assertEqual(errors, [])
+        self.assertEqual(count, 0)
 
 
 if __name__ == "__main__":
